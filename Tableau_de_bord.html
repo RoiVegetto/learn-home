@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Learn@Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="navbar-global.css">
+    <script src="navbar-profile-popup.js" defer></script>
+    <style>
+        :root {
+            --bg-dark: #0f0808;
+            --text-main: #ffffff;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --accent-red: #b93a45;
+        }
+
+        * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+        *::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        html, body {
+            background: radial-gradient(circle at center, #1a0f0f 0%, #0a0505 100%);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        .dashboard-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            overflow: hidden;
+        }
+
+        .preview-line {
+            height: 8px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .quick-link {
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .quick-link:hover {
+            border-color: rgba(185, 58, 69, 0.45) !important;
+            background: rgba(255, 255, 255, 0.07) !important;
+        }
+
+        h2 {
+            font-size: 14px !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <header class="glass-panel z-50 sticky top-0 shrink-0">
+        <div class="h-16 md:h-24 px-3 md:px-8 flex items-center justify-between header-content">
+            <div class="flex items-center gap-4 md:gap-12">
+                <div class="logo-container transition-transform hover:scale-105 duration-300 shrink-0">
+                    <img src="https://api.screenshotone.com/take?url=https%3A%2F%2Fstorage.googleapis.com%2Fpublic-artifacts%2Fimage_cf0ef8.png&viewport_width=300&viewport_height=100"
+                         alt="Learn@Home Logo"
+                         class="logo-img h-10 md:h-16 w-auto object-contain drop-shadow-[0_0_15px_rgba(185,58,69,0.3)]"
+                         onerror="this.src='https://placehold.co/120x40/b93a45/white?text=Learn@Home'">
+                </div>
+
+                <nav class="hidden lg:flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+                    <a href="Tableau_de_bord.html" class="text-white border-b-2 border-[#b93a45] pb-9 mt-9">Dashboard</a>
+                    <a href="Calendrier.html" class="hover:text-white transition">Calendrier</a>
+                    <a href="Tâches.html" class="hover:text-white transition">Tâches</a>
+                    <a href="Messagerie.html" class="hover:text-white transition">Messages <span class="messages-unread-count">7</span></a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="user-profile-box flex items-center gap-1.5 md:gap-3 bg-white/5 p-1 md:p-1.5 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-2 md:gap-3 px-1 md:px-3">
+                        <div class="w-7 h-7 md:w-10 md:h-10 rounded-lg bg-gray-800 overflow-hidden border border-white/10 shrink-0 shadow-lg">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User" class="navbar-profile-trigger">
+                        </div>
+                        <div class="hidden md:block">
+                            <p class="text-[11px] font-black text-white leading-none">Felix L.</p>
+                            <p class="text-[9px] text-gray-500 mt-1 uppercase tracking-tighter">Bénévole</p>
+                        </div>
+                    </div>
+                    <a href="Connexion.html" class="logout-btn flex items-center justify-center w-7 h-7 md:w-auto md:px-4 md:py-2.5 rounded-lg text-red-500 text-[9px] md:text-[10px] font-black uppercase tracking-widest no-underline">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden md:inline ml-2">Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <nav class="lg:hidden mobile-nav flex items-center gap-5 px-4 pb-2 overflow-x-auto whitespace-nowrap border-t border-white/5 pt-2 bg-black/40">
+            <a href="Tableau_de_bord.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-white border-b border-[#b93a45] pb-1">Dashboard</a>
+            <a href="Calendrier.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Calendrier</a>
+            <a href="Tâches.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Tâches</a>
+            <a href="Messagerie.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Messages <span class="messages-unread-count">7</span></a>
+        </nav>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-10">
+        <div class="mb-6 md:mb-8">
+            <h1 class="text-2xl md:text-4xl font-black tracking-tighter">Tableau de bord</h1>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 md:gap-6 items-stretch">
+            <section class="dashboard-panel xl:col-span-2 p-5 md:p-6 flex flex-col min-h-full">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-sm md:text-base font-black uppercase tracking-[0.18em] text-white">Planning du jour</h2>
+                    <a href="Calendrier_jour.html" class="quick-link text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#b93a45] border border-[#b93a45]/30 px-3 py-2 rounded-lg bg-[#b93a45]/10">Ouvrir calendrier jour</a>
+                </div>
+
+                <div class="rounded-2xl border border-white/5 overflow-hidden flex-1 flex flex-col">
+                    <div class="px-4 md:px-6 py-3 border-b border-white/5 bg-white/[0.02]">
+                        <p class="text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-[#b93a45] font-black">Mardi 13 Février</p>
+                    </div>
+
+                    <div class="divide-y divide-white/5 flex-1">
+                        <div class="flex items-start gap-4 p-4 md:p-5">
+                            <span class="text-[10px] font-black text-gray-500 mt-1 w-14">08:30</span>
+                            <div class="w-full text-xs md:text-sm font-bold text-white">Philosophie cours • Salle 2</div>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 md:p-5 bg-white/[0.015]">
+                            <span class="text-[10px] font-black text-gray-500 mt-1 w-14">10:00</span>
+                            <div class="w-full text-xs md:text-sm font-bold text-blue-300">Algèbre cours • Visioconférence</div>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 md:p-5">
+                            <span class="text-[10px] font-black text-gray-500 mt-1 w-14">12:00</span>
+                            <div class="w-full text-xs md:text-sm font-bold text-blue-300">Mathématiques exercice • Série 3</div>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 md:p-5 bg-white/[0.015]">
+                            <span class="text-[10px] font-black text-gray-500 mt-1 w-14">14:00</span>
+                            <div class="w-full text-xs md:text-sm font-bold text-red-300">Français devoir maison • Chapitre 5</div>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 md:p-5">
+                            <span class="text-[10px] font-black text-gray-500 mt-1 w-14">16:30</span>
+                            <div class="w-full text-xs md:text-sm font-bold text-blue-300">Mathématiques contrôle • 30 min</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="xl:col-span-1 flex flex-col gap-5 md:gap-6">
+                <section class="dashboard-panel p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="text-sm md:text-base font-black uppercase tracking-[0.18em] text-white">Messages non lus</h2>
+                        <a href="Messagerie.html" class="quick-link text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#b93a45] border border-[#b93a45]/30 px-3 py-2 rounded-lg bg-[#b93a45]/10">Voir messagerie</a>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-black text-white">Nina Garcia</p>
+                                <p class="text-[10px] text-gray-400 font-bold">Tu es dispo pour réviser ce soir ?</p>
+                            </div>
+                            <span class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#b93a45] text-white text-[10px] font-black">5</span>
+                        </div>
+                        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-black text-white">Groupe étude Physique</p>
+                                <p class="text-[10px] text-gray-400 font-bold">Quelqu'un a les notes du chapitre ?</p>
+                            </div>
+                            <span class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#b93a45] text-white text-[10px] font-black">2</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="dashboard-panel p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="text-sm md:text-base font-black uppercase tracking-[0.18em] text-white">Récap to-do list</h2>
+                        <a href="Tâches.html" class="quick-link text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#b93a45] border border-[#b93a45]/30 px-3 py-2 rounded-lg bg-[#b93a45]/10">Voir tâches</a>
+                    </div>
+
+                    <div class="space-y-3 text-xs md:text-sm">
+                        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3">
+                            <i class="far fa-square text-red-400 mt-0.5"></i>
+                            <div>
+                                <p class="font-black text-white">Révision Algèbre Avancée</p>
+                                <p class="text-[10px] text-gray-400">À faire • Urgent</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3">
+                            <i class="far fa-square text-blue-400 mt-0.5"></i>
+                            <div>
+                                <p class="font-black text-white">Lecture Philosophie</p>
+                                <p class="text-[10px] text-gray-400">À faire • Élève</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3">
+                            <i class="far fa-square text-green-400 mt-0.5"></i>
+                            <div>
+                                <p class="font-black text-white">Entraînement Cardio</p>
+                                <p class="text-[10px] text-gray-400">À faire • Sport</p>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5 flex items-start gap-3">
+                            <i class="fas fa-spinner text-[#b93a45] mt-0.5"></i>
+                            <div>
+                                <p class="font-black text-white">Rapport de Chimie Organique</p>
+                                <p class="text-[10px] text-gray-400">En cours • 65%</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

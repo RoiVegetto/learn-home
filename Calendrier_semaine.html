@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendrier Semaine - Learn@Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="navbar-global.css">
+    <script src="navbar-profile-popup.js" defer></script>
+    <style>
+        :root {
+            --bg-dark: #0f0808;
+            --card-bg: rgba(26, 15, 15, 0.9);
+            --accent-red: #b93a45;
+            --text-main: #ffffff;
+            --border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Masquage des scrollbars */
+        * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        
+        *::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        html, body {
+            background: radial-gradient(circle at center, #1a0f0f 0%, #0a0505 100%);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .calendar-cell {
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            min-height: 140px; /* Taille généreuse par défaut */
+        }
+        
+        /* Ajustement spécifique pour les petits écrans (iPhone SE / 320px) */
+        @media (max-width: 480px) {
+            .calendar-cell { 
+                padding: 4px; 
+                min-height: 80px; /* Réduit pour éviter un étirement excessif sur mobile */
+            }
+            .event-tag { 
+                font-size: 6px !important; 
+                padding: 2px 3px !important; 
+                margin-bottom: 2px !important;
+            }
+            .day-number {
+                font-size: 8px !important;
+            }
+        }
+
+        .calendar-cell:hover { background: rgba(255,255,255,0.03); }
+        .calendar-cell.other-month { opacity: 0.1; }
+        .calendar-cell.today { background: linear-gradient(180deg, rgba(185,58,69,0.1) 0%, transparent 100%); }
+
+        .event-tag {
+            font-size: 9px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            border-left: 2px solid transparent;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .event-blue { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border-left-color: #3b82f6; }
+        .event-red { background: rgba(185, 58, 69, 0.1); color: #ff4d5a; border-left-color: #b93a45; }
+        .event-purple { background: rgba(168, 85, 247, 0.1); color: #c084fc; border-left-color: #a855f7; }
+        .event-green { background: rgba(34, 197, 94, 0.1); color: #4ade80; border-left-color: #22c55e; }
+
+        /* Vue semaine desktop : afficher le texte complet des evenements */
+        @media (min-width: 768px) {
+            .week-grid .event-tag {
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+                line-height: 1.25;
+                word-break: break-word;
+            }
+        }
+
+        /* Sidebar mobile : layout horizontal compact */
+        @media (max-width: 1024px) {
+            .sidebar-subjects {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .sidebar-subject-item {
+                flex-direction: row;
+                align-items: center;
+                gap: 6px;
+                background: rgba(255,255,255,0.03);
+                border: 1px solid rgba(255,255,255,0.06);
+                border-radius: 20px;
+                padding: 4px 10px;
+            }
+            .sidebar-subject-item span {
+                font-size: 9px !important;
+            }
+        }
+
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- Header -->
+    <header class="glass-panel z-50 sticky top-0 shrink-0">
+        <div class="h-16 md:h-24 px-3 md:px-8 flex items-center justify-between header-content">
+            <div class="flex items-center gap-4 md:gap-12">
+                <div class="logo-container transition-transform hover:scale-105 duration-300 shrink-0">
+                    <img src="https://api.screenshotone.com/take?url=https%3A%2F%2Fstorage.googleapis.com%2Fpublic-artifacts%2Fimage_cf0ef8.png&viewport_width=300&viewport_height=100" 
+                         alt="Learn@Home Logo" 
+                         class="logo-img h-10 md:h-16 w-auto object-contain drop-shadow-[0_0_15px_rgba(185,58,69,0.3)]"
+                         onerror="this.src='https://placehold.co/120x40/b93a45/white?text=Learn@Home'">
+                </div>
+
+                <nav class="hidden lg:flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+                    <a href="Tableau_de_bord.html" class="hover:text-white transition">Dashboard</a>
+                    <a href="Calendrier.html" class="text-white border-b-2 border-[#b93a45] pb-9 mt-9">Calendrier</a>
+                    <a href="Tâches.html" class="hover:text-white transition">Tâches</a>
+                    <a href="Messagerie.html" class="hover:text-white transition">Messages <span class="messages-unread-count">7</span></a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="user-profile-box flex items-center gap-1.5 md:gap-3 bg-white/5 p-1 md:p-1.5 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-2 md:gap-3 px-1 md:px-3">
+                        <div class="w-7 h-7 md:w-10 md:h-10 rounded-lg bg-gray-800 overflow-hidden border border-white/10 shrink-0 shadow-lg">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User" class="navbar-profile-trigger">
+                        </div>
+                        <div class="hidden md:block">
+                            <p class="text-[11px] font-black text-white leading-none">Felix L.</p>
+                            <p class="text-[9px] text-gray-500 mt-1 uppercase tracking-tighter">Bénévole</p>
+                        </div>
+                    </div>
+                    <a href="Connexion.html" class="logout-btn flex items-center justify-center w-7 h-7 md:w-auto md:px-4 md:py-2.5 rounded-lg text-red-500 text-[9px] md:text-[10px] font-black uppercase tracking-widest no-underline">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden md:inline ml-2">Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Nav -->
+        <nav class="lg:hidden mobile-nav flex items-center gap-5 px-4 pb-2 overflow-x-auto whitespace-nowrap border-t border-white/5 pt-2 bg-black/40">
+            <a href="Tableau_de_bord.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Dashboard</a>
+            <a href="Calendrier.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-white border-b border-[#b93a45] pb-1">Calendrier</a>
+            <a href="Tâches.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Tâches</a>
+            <a href="Messagerie.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Messages <span class="messages-unread-count">7</span></a>
+        </nav>
+    </header>
+
+    <div class="flex flex-1 flex-col lg:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-80 flex flex-col shrink-0 border-r border-white/5 p-3 md:p-5 lg:p-8 glass-panel lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)]">
+            <div class="flex flex-col gap-4 lg:gap-8">
+                <div>
+                    <h3 class="text-[8px] md:text-[9px] font-black uppercase tracking-[0.3em] text-gray-600 mb-3 lg:mb-6">Matière</h3>
+                    <div class="sidebar-subjects lg:space-y-4">
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">Mathématiques</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
+                        </div>
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">Français</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]"></div>
+                        </div>
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">Anglais</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]"></div>
+                        </div>
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">Histoire</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]"></div>
+                        </div>
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">Sport</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.5)]"></div>
+                        </div>
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">Musique</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.5)]"></div>
+                        </div>
+                        <div class="sidebar-subject-item flex items-center justify-between group cursor-pointer lg:flex-row lg:gap-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:p-0">
+                            <span class="text-[10px] md:text-xs font-bold text-gray-400 group-hover:text-white transition">SVT</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 lg:pt-6 border-t border-white/5">
+                    <h3 class="text-[8px] md:text-[9px] font-black uppercase tracking-[0.3em] text-gray-600 mb-2 lg:mb-4">Rappel urgent</h3>
+                    <div class="p-2.5 lg:p-4 rounded-xl bg-white/5 border border-white/5">
+                        <p class="text-[9px] text-gray-400 leading-tight">Examen blanc d'Algèbre prévu dans <span class="text-white font-bold">13 jours</span>. <span class="text-[8px] text-[#b93a45] lg:mt-1 lg:block font-black uppercase ml-1 lg:ml-0">Réviser chap. 4</span></p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-w-0">
+            <div class="p-5 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shrink-0">
+                <div>
+                    <h2 class="text-xl md:text-3xl font-black tracking-tighter">Semaine 06</h2>
+                    <p class="text-gray-500 font-bold text-[8px] md:text-[10px] uppercase tracking-widest">12 au 18 Février 2024 • 7 Jours</p>
+                </div>
+                <div class="flex bg-white/5 rounded-xl p-1 border border-white/5 shrink-0">
+                    <a href="Calendrier.html" class="px-3 md:px-5 py-1.5 text-[8px] md:text-[9px] font-black uppercase tracking-widest text-gray-600 hover:text-white transition rounded-lg">Mois</a>
+                    <a href="Calendrier_semaine.html" class="px-3 md:px-5 py-1.5 text-[8px] md:text-[9px] font-black uppercase tracking-widest text-[#b93a45] bg-white/5 rounded-lg">Semaine</a>
+                    <a href="Calendrier_jour.html" class="px-3 md:px-5 py-1.5 text-[8px] md:text-[9px] font-black uppercase tracking-widest text-gray-600 hover:text-white transition rounded-lg">Jour</a>
+                </div>
+            </div>
+
+            <div class="px-1 md:px-10 pb-8 md:pb-20">
+                <div class="week-grid grid grid-cols-1 md:grid-cols-5 rounded-xl md:rounded-[2rem] border border-white/5 overflow-hidden shadow-2xl bg-black/20">
+                    <div class="p-3 md:p-4 border-b md:border-b-0 md:border-r border-white/5 min-h-[132px] md:min-h-[260px]">
+                        <p class="text-[9px] uppercase tracking-widest text-gray-500 font-black mb-2">Lun 12</p>
+                        <div class="event-tag event-blue">08:00 • Mathématiques cours</div>
+                        <div class="event-tag event-blue">11:00 • Mathématiques exercice</div>
+                        <div class="event-tag event-red">14:00 • Français cours</div>
+                        <div class="event-tag event-red">17:30 • Français devoir maison</div>
+                    </div>
+                    <div class="p-3 md:p-4 border-b md:border-b-0 md:border-r border-white/5 min-h-[132px] md:min-h-[260px] bg-white/[0.02]">
+                        <p class="text-[9px] uppercase tracking-widest text-[#b93a45] font-black mb-2">Mar 13</p>
+                        <div class="event-tag event-purple">08:30 • Philosophie cours</div>
+                        <div class="event-tag event-blue">10:00 • Algèbre cours</div>
+                        <div class="event-tag event-blue">12:00 • Mathématiques exercice</div>
+                        <div class="event-tag event-red">14:00 • Français devoir maison</div>
+                        <div class="event-tag event-blue">16:30 • Mathématiques contrôle</div>
+                        <div class="event-tag event-green">18:00 • Exercice anglais</div>
+                    </div>
+                    <div class="p-3 md:p-4 border-b md:border-b-0 md:border-r border-white/5 min-h-[132px] md:min-h-[260px]">
+                        <p class="text-[9px] uppercase tracking-widest text-gray-500 font-black mb-2">Mer 14</p>
+                        <div class="event-tag event-green">09:00 • Anglais cours</div>
+                        <div class="event-tag event-green">11:00 • Exercice anglais</div>
+                        <div class="event-tag event-purple">13:30 • Histoire cours</div>
+                        <div class="event-tag event-purple">16:00 • Contrôle histoire</div>
+                        <div class="event-tag event-red">17:30 • Français devoir maison</div>
+                    </div>
+                    <div class="p-3 md:p-4 border-b md:border-b-0 md:border-r border-white/5 min-h-[132px] md:min-h-[260px]">
+                        <p class="text-[9px] uppercase tracking-widest text-gray-500 font-black mb-2">Jeu 15</p>
+                        <div class="event-tag event-green">08:30 • SVT cours</div>
+                        <div class="event-tag event-green">10:30 • Exercice SVT</div>
+                        <div class="event-tag event-red">13:00 • Français cours</div>
+                        <div class="event-tag event-red">15:30 • Contrôle français</div>
+                        <div class="event-tag event-blue">17:00 • Mathématiques exercice</div>
+                    </div>
+                    <div class="p-3 md:p-4 border-b md:border-b-0 md:border-r border-white/5 min-h-[132px] md:min-h-[260px]">
+                        <p class="text-[9px] uppercase tracking-widest text-gray-500 font-black mb-2">Ven 16</p>
+                        <div class="event-tag event-blue">09:00 • Sport cours</div>
+                        <div class="event-tag event-blue">11:00 • Mathématiques cours</div>
+                        <div class="event-tag event-blue">14:00 • Mathématiques exercice</div>
+                        <div class="event-tag event-green">16:00 • Anglais contrôle</div>
+                        <div class="event-tag event-red">17:30 • Français devoir maison</div>
+                    </div>
+                    <div class="p-3 md:p-4 border-b md:border-b-0 md:border-r border-white/5 min-h-[96px] md:min-h-[260px] opacity-70">
+                        <p class="text-[9px] uppercase tracking-widest text-gray-600 font-black mb-2">Sam 17</p>
+                    </div>
+                    <div class="p-3 md:p-4 min-h-[96px] md:min-h-[260px] opacity-70">
+                        <p class="text-[9px] uppercase tracking-widest text-gray-600 font-black mb-2">Dim 18</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie Learn@Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="navbar-global.css">
+    <script src="navbar-profile-popup.js" defer></script>
+    <style>
+        :root {
+            --bg-dark: #1a0f0f;
+            --sidebar-bg: #221414;
+            --accent-red: #b93a45;
+            --msg-received: #2d1b1b;
+            --msg-sent: #b93a45;
+            --text-main: #e5e5e5;
+            --text-muted: #a0a0a0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3d2626;
+            border-radius: 10px;
+        }
+
+        .active-chat {
+            background: linear-gradient(90deg, rgba(185, 58, 69, 0.2) 0%, rgba(34, 20, 20, 0) 100%);
+            border-left: 3px solid var(--accent-red);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid var(--sidebar-bg);
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+        }
+
+        .status-online { background-color: #4ade80; }
+
+        .compose-card {
+            background: rgba(45, 27, 27, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(6px);
+        }
+
+        .compose-input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .compose-input:focus-within {
+            border-color: rgba(185, 58, 69, 0.7);
+            box-shadow: 0 0 0 3px rgba(185, 58, 69, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .file-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .file-modal {
+            width: 100%;
+            max-width: 460px;
+            background: #1e1111;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+        }
+
+        .file-option {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .file-option:hover {
+            border-color: rgba(185, 58, 69, 0.5);
+            background: rgba(185, 58, 69, 0.08);
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+
+        .emoji-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.75rem;
+            font-size: 1.2rem;
+            line-height: 1;
+            padding: 0.55rem;
+            transition: all 0.2s ease;
+        }
+
+        .emoji-btn:hover {
+            border-color: rgba(185, 58, 69, 0.5);
+            background: rgba(185, 58, 69, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .messaging-shell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-main {
+            min-width: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        #chat-panel {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: filter 0.22s ease, opacity 0.22s ease;
+        }
+
+        .chat-main.compose-open #chat-panel {
+            filter: blur(2px);
+            opacity: 0.22;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        #compose-panel {
+            position: absolute;
+            inset: 0;
+            z-index: 35;
+            background: rgba(15, 8, 8, 0.88);
+            backdrop-filter: blur(4px);
+        }
+
+        .message-input-section {
+            flex-shrink: 0;
+        }
+
+        .mobile-back-btn {
+            display: none;
+        }
+
+        @media (max-width: 767px) {
+            body {
+                overflow: hidden;
+            }
+
+            .conversations-sidebar,
+            .chat-main {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .conversations-sidebar {
+                position: absolute;
+                inset: 0;
+                z-index: 20;
+                border-right: none;
+                transform: translateX(-100%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.28s ease, opacity 0.28s ease;
+            }
+
+            .chat-main {
+                position: relative;
+                z-index: 10;
+                transition: transform 0.28s ease, opacity 0.28s ease;
+            }
+
+            body[data-mobile-view="list"] .conversations-sidebar {
+                transform: translateX(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            body[data-mobile-view="list"] .chat-main {
+                transform: translateX(6%);
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            body[data-mobile-view="chat"] .conversations-sidebar {
+                transform: translateX(-100%);
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            body[data-mobile-view="chat"] .chat-main {
+                transform: translateX(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .mobile-back-btn {
+                display: inline-flex;
+            }
+
+            #chat-panel {
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+<body data-mobile-view="chat">
+
+    <!-- Header / Navbar -->
+    <header class="glass-panel z-50 sticky top-0 shrink-0">
+        <div class="h-16 md:h-24 px-3 md:px-8 flex items-center justify-between header-content">
+            <div class="flex items-center gap-4 md:gap-12">
+                <div class="logo-container transition-transform hover:scale-105 duration-300 shrink-0">
+                    <img src="https://api.screenshotone.com/take?url=https%3A%2F%2Fstorage.googleapis.com%2Fpublic-artifacts%2Fimage_cf0ef8.png&viewport_width=300&viewport_height=100" 
+                         alt="Learn@Home Logo" 
+                         class="logo-img h-10 md:h-16 w-auto object-contain drop-shadow-[0_0_15px_rgba(185,58,69,0.3)]"
+                         onerror="this.src='https://placehold.co/120x40/b93a45/white?text=Learn@Home'">
+                </div>
+
+                <nav class="hidden lg:flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+                    <a href="Tableau_de_bord.html" class="hover:text-white transition">Dashboard</a>
+                    <a href="Calendrier.html" class="hover:text-white transition">Calendrier</a>
+                    <a href="Tâches.html" class="hover:text-white transition">Tâches</a>
+                    <a href="Messagerie.html" class="text-white border-b-2 border-[#b93a45] pb-9 mt-9">Messages <span class="messages-unread-count">7</span></a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="user-profile-box flex items-center gap-1.5 md:gap-3 bg-white/5 p-1 md:p-1.5 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-2 md:gap-3 px-1 md:px-3">
+                        <div class="w-7 h-7 md:w-10 md:h-10 rounded-lg bg-gray-800 overflow-hidden border border-white/10 shrink-0 shadow-lg">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Utilisateur" class="navbar-profile-trigger">
+                        </div>
+                        <div class="hidden md:block">
+                            <p class="text-[11px] font-black text-white leading-none">Felix L.</p>
+                            <p class="text-[9px] text-gray-500 mt-1 uppercase tracking-tighter">Bénévole</p>
+                        </div>
+                    </div>
+                    <a href="Connexion.html" class="logout-btn flex items-center justify-center w-7 h-7 md:w-auto md:px-4 md:py-2.5 rounded-lg text-red-500 text-[9px] md:text-[10px] font-black uppercase tracking-widest no-underline">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden md:inline ml-2">Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <nav class="lg:hidden mobile-nav flex items-center gap-5 px-4 pb-2 overflow-x-auto whitespace-nowrap border-t border-white/5 pt-2 bg-black/40">
+            <a href="Tableau_de_bord.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Dashboard</a>
+            <a href="Calendrier.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Calendrier</a>
+            <a href="Tâches.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-gray-500">Tâches</a>
+            <a href="Messagerie.html" class="text-[8px] font-black uppercase tracking-[0.15em] text-white border-b border-[#b93a45] pb-1">Messages <span class="messages-unread-count">7</span></a>
+        </nav>
+    </header>
+
+    <div class="messaging-shell flex flex-1 overflow-hidden">
+        <!-- Sidebar - Messages List -->
+        <aside class="conversations-sidebar w-80 border-r border-[#2d1b1b] flex flex-col shrink-0 bg-[#1e1111]">
+            <div class="p-5">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-xl font-bold">Messages</h1>
+                    <button type="button" onclick="openComposePanel()" class="text-red-500 hover:bg-red-500/10 p-2 rounded-lg transition">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+
+                <div class="flex gap-2 mb-6">
+                    <button id="filter-all" onclick="filterMessages('all')" class="filter-btn px-4 py-1.5 rounded-full bg-red-600/20 text-red-500 text-sm font-medium border border-red-600/30 transition">Tous</button>
+                    <button id="filter-unread" onclick="filterMessages('unread')" class="filter-btn px-4 py-1.5 rounded-full hover:bg-white/5 text-gray-400 text-sm font-medium transition">Non lus</button>
+                    <button id="filter-group" onclick="filterMessages('group')" class="filter-btn px-4 py-1.5 rounded-full hover:bg-white/5 text-gray-400 text-sm font-medium transition">Groupes</button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scrollbar">
+                <!-- Contact Items -->
+                <div class="contact-item active-chat flex items-center gap-4 px-5 py-4 cursor-pointer" data-contact-id="sarah" data-unread="0" data-group="false" data-name="Dr. Sarah Smith" data-status="En ligne" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah">
+                    <div class="relative">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" class="w-12 h-12 rounded-full bg-gray-700">
+                        <span class="status-dot status-online"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Dr. Sarah Smith</h3>
+                            <span class="text-[10px] text-red-500">10:30 AM</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate">Les détails du devoir sont joints...</p>
+                    </div>
+                </div>
+
+                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="physique" data-unread="2" data-group="true" data-name="Groupe d'étude Physique" data-status="2 nouveaux messages" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Physique">
+                    <div class="relative">
+                        <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center">
+                            <i class="fas fa-atom text-blue-400"></i>
+                        </div>
+                        <span class="status-dot status-online"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Groupe d'étude Physique</h3>
+                            <span class="text-[10px] text-gray-500">9:45 AM</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <p class="text-xs text-gray-400 truncate"><span class="text-red-400">John:</span> Quelqu'un a les notes...</p>
+                            <span class="bg-red-600 text-[10px] px-1.5 rounded-full">2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="marcus" data-unread="0" data-group="false" data-name="Marcus Wong" data-status="Dernière activité hier" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Marcus">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Marcus" class="w-12 h-12 rounded-full bg-gray-700">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Marcus Wong</h3>
+                            <span class="text-[10px] text-gray-500">Hier</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate">On se voit à la bibliothèque à 4h!</p>
+                    </div>
+                </div>
+
+                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="emily" data-unread="0" data-group="false" data-name="Emily Chen" data-status="Active cette semaine" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Emily">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Emily" class="w-12 h-12 rounded-full bg-gray-700">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Emily Chen</h3>
+                            <span class="text-[10px] text-gray-500">Mercredi</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate">Merci pour le feedback sur mon pap...</p>
+                    </div>
+                </div>
+
+                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="nina" data-unread="5" data-group="false" data-name="Nina Garcia" data-status="En ligne" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Nina">
+                    <div class="relative">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nina" class="w-12 h-12 rounded-full bg-gray-700">
+                        <span class="status-dot status-online"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Nina Garcia</h3>
+                            <span class="text-[10px] text-gray-500">14:02</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-xs text-gray-400 truncate">Tu es dispo pour réviser ce soir ?</p>
+                            <span class="bg-red-600 text-[10px] px-1.5 rounded-full">5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="lucas" data-unread="0" data-group="false" data-name="Lucas Martin" data-status="Réponse lundi" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas" class="w-12 h-12 rounded-full bg-gray-700">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Lucas Martin</h3>
+                            <span class="text-[10px] text-gray-500">Lundi</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate">Parfait, on valide le planning de demain.</p>
+                    </div>
+                </div>
+
+                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="sofia" data-unread="0" data-group="false" data-name="Sofia Benali" data-status="Dernier message dimanche" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia" class="w-12 h-12 rounded-full bg-gray-700">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="font-semibold truncate">Sofia Benali</h3>
+                            <span class="text-[10px] text-gray-500">Dimanche</span>
+                        </div>
+                        <p class="text-xs text-gray-400 truncate">Je t'envoie les notes du chapitre 3.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="chat-main flex-1 flex flex-col bg-[#1a0f0f]">
+            <div id="chat-panel" class="flex-1 flex flex-col">
+                <!-- Chat Header -->
+                <div class="h-16 px-4 md:px-6 flex items-center justify-between border-b border-[#2d1b1b] shrink-0">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="showMobileList()" class="mobile-back-btn w-9 h-9 items-center justify-center rounded-xl bg-white/5 text-gray-300 border border-white/5 hover:bg-white/10 transition" aria-label="Revenir à la liste des conversations">
+                            <i class="fas fa-arrow-left text-sm"></i>
+                        </button>
+                        <div class="relative">
+                            <img id="chat-contact-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" class="w-10 h-10 rounded-full bg-gray-700">
+                            <span id="chat-contact-dot" class="status-dot status-online" style="bottom: 0; right: 0;"></span>
+                        </div>
+                        <div>
+                            <h2 id="chat-contact-name" class="text-sm font-bold">Dr. Sarah Smith</h2>
+                            <p id="chat-contact-status" class="text-[10px] text-green-400">En ligne</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages Stream -->
+                <div id="chat-messages-container" class="flex-1 overflow-y-auto p-6 custom-scrollbar flex flex-col gap-6">
+                    <div class="flex justify-center">
+                        <span class="text-[10px] uppercase tracking-widest text-gray-500 font-bold">Aujourd'hui</span>
+                    </div>
+
+                    <!-- Message Received -->
+                    <div class="flex gap-3 max-w-[80%]">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div>
+                            <div class="bg-[#2d1b1b] p-4 rounded-2xl rounded-bl-none text-sm leading-relaxed">
+                                Bonjour ! J'ai examiné votre dernière proposition de projet. Dans l'ensemble, c'est très solide mais nécessite quelques ajustements mineurs dans la section des données.
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1 block">10:28 AM</span>
+                        </div>
+                    </div>
+
+                    <!-- Message Received with File -->
+                    <div class="flex gap-3 max-w-[80%]">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div class="w-full">
+                            <div class="bg-[#2d1b1b] p-4 rounded-2xl rounded-bl-none text-sm space-y-3">
+                                <p>Les détails du devoir sont joints ci-dessous. Veuillez y jeter un œil et faites-moi savoir si vous avez des questions avant lundi.</p>
+                                <div class="bg-[#3d2626] border border-[#4d3232] rounded-xl p-3 flex items-center gap-3 hover:bg-[#4d3232] cursor-pointer transition">
+                                    <div class="bg-red-600 p-2 rounded-lg text-white">
+                                        <i class="fas fa-file-pdf text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-semibold">Devoir_Final_v2.pdf</p>
+                                        <p class="text-[10px] text-gray-400">1.2 MB</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1 block">10:30 AM</span>
+                        </div>
+                    </div>
+
+                    <!-- Message Sent -->
+                    <div class="flex gap-3 max-w-[80%] self-end flex-row-reverse">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div class="text-right">
+                            <div class="bg-[#b93a45] p-4 rounded-2xl rounded-br-none text-sm text-left">
+                                Merci, Dr. Smith ! Je vais l'examiner immédiatement. Est-ce possible si je vous envoie la section des données révisée d'ici demain soir ?
+                            </div>
+                            <div class="flex justify-end items-center gap-1 mt-1">
+                                <span class="text-[10px] text-gray-500">10:35 AM</span>
+                                <i class="fas fa-check-double text-[8px] text-red-500"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Received -->
+                    <div class="flex gap-3 max-w-[80%]">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div>
+                            <div class="bg-[#2d1b1b] p-4 rounded-2xl rounded-bl-none text-sm leading-relaxed">
+                                Oui, cela fonctionne parfaitement. Je vérifierai cela dès mardi matin.
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1 block">10:42 AM</span>
+                        </div>
+                    </div>
+
+                    <div class="italic text-[10px] text-gray-500 text-right pr-12">
+                        Dr. Sarah Smith est en train d'écrire...
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div class="message-input-section p-4 md:p-6 border-t border-[#2d1b1b]">
+                    <div class="bg-[#2d1b1b] rounded-2xl flex items-center px-4 py-2 border border-[#3d2626] focus-within:border-red-600/50 transition">
+                        <button type="button" onclick="openFileModal()" class="text-gray-400 hover:text-white p-2">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                           <button type="button" onclick="openEmojiModal()" class="text-gray-400 hover:text-white p-2 mr-2">
+                            <i class="far fa-smile text-lg"></i>
+                        </button>
+                        <input type="text" 
+                               id="chat-message-input"
+                               class="flex-1 bg-transparent border-none outline-none text-sm py-2" 
+                               placeholder="Tapez votre message...">
+                        <button class="bg-[#b93a45] hover:bg-red-700 text-white w-10 h-10 rounded-xl flex items-center justify-center transition shadow-lg">
+                            <i class="fas fa-paper-plane transform rotate-45 -translate-x-0.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="compose-panel" class="hidden flex flex-col overflow-hidden">
+                <div class="h-16 px-6 flex items-center justify-between border-b border-[#2d1b1b] shrink-0">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-widest text-white">Nouveau message</h2>
+                        <p class="text-[10px] text-gray-500 mt-1">Préparez votre message avant envoi</p>
+                    </div>
+                    <button type="button" onclick="closeComposePanel()" class="text-gray-400 hover:text-white transition text-sm">
+                        <i class="fas fa-times mr-1"></i> Fermer
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
+                    <div class="compose-card rounded-[2rem] p-6 md:p-8 max-w-4xl mx-auto space-y-6">
+                        <div class="compose-input rounded-2xl px-4 py-3.5 flex items-center gap-3">
+                            <i class="fas fa-user text-gray-500"></i>
+                            <input id="compose-recipient" type="text" class="w-full bg-transparent border-none outline-none text-sm" placeholder="Destinataire (ex: Dr. Sarah Smith)">
+                        </div>
+
+                        <div class="compose-input rounded-2xl p-4">
+                            <textarea class="w-full min-h-[220px] bg-transparent border-none outline-none text-sm resize-none" placeholder="Écrivez votre message ici..."></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                            <button type="button" onclick="openFileModal()" class="text-gray-400 hover:text-white transition text-sm flex items-center gap-2">
+                                <i class="fas fa-paperclip"></i>
+                                Joindre un fichier
+                            </button>
+
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="closeComposePanel()" class="px-5 py-2.5 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 transition text-sm font-semibold">
+                                    Annuler
+                                </button>
+                                <button type="button" onclick="closeComposePanel()" class="px-6 py-2.5 rounded-xl bg-[#b93a45] hover:bg-red-700 transition text-white text-sm font-bold shadow-lg shadow-red-900/20">
+                                    <i class="fas fa-paper-plane mr-2"></i>
+                                    Envoyer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="file-modal" class="file-modal-backdrop" onclick="if(event.target === this) closeFileModal()">
+        <div class="file-modal p-6 md:p-7">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h3 class="text-base font-bold text-white">Ajouter un fichier</h3>
+                    <p class="text-[11px] text-gray-500 mt-1">Choisissez le type de fichier à envoyer</p>
+                </div>
+                <button type="button" onclick="closeFileModal()" class="text-gray-500 hover:text-white transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 mb-5">
+                <button type="button" class="file-option w-full rounded-xl p-3.5 flex items-center gap-3 text-left" onclick="closeFileModal()">
+                    <span class="w-9 h-9 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center"><i class="fas fa-file-pdf"></i></span>
+                    <div>
+                        <p class="text-sm font-semibold text-white">Document</p>
+                        <p class="text-[10px] text-gray-500">PDF, Word, Excel, PowerPoint</p>
+                    </div>
+                </button>
+
+                <button type="button" class="file-option w-full rounded-xl p-3.5 flex items-center gap-3 text-left" onclick="closeFileModal()">
+                    <span class="w-9 h-9 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fas fa-image"></i></span>
+                    <div>
+                        <p class="text-sm font-semibold text-white">Image</p>
+                        <p class="text-[10px] text-gray-500">JPG, PNG, GIF</p>
+                    </div>
+                </button>
+
+                <button type="button" class="file-option w-full rounded-xl p-3.5 flex items-center gap-3 text-left" onclick="closeFileModal()">
+                    <span class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fas fa-film"></i></span>
+                    <div>
+                        <p class="text-sm font-semibold text-white">Vidéo</p>
+                        <p class="text-[10px] text-gray-500">MP4, MOV, AVI</p>
+                    </div>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" onclick="closeFileModal()" class="px-4 py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 transition text-sm">Annuler</button>
+                <button type="button" onclick="closeFileModal()" class="px-4 py-2 rounded-lg bg-[#b93a45] hover:bg-red-700 transition text-white text-sm font-bold">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="emoji-modal" class="file-modal-backdrop" onclick="if(event.target === this) closeEmojiModal()">
+        <div class="file-modal p-6 md:p-7">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h3 class="text-base font-bold text-white">Ajouter un émoji</h3>
+                    <p class="text-[11px] text-gray-500 mt-1">Choisissez une réaction rapide</p>
+                </div>
+                <button type="button" onclick="closeEmojiModal()" class="text-gray-500 hover:text-white transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="emoji-grid mb-5">
+                <button type="button" class="emoji-btn" onclick="addEmoji('😀')">😀</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('😁')">😁</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('😂')">😂</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('😊')">😊</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('😍')">😍</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('👍')">👍</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('👏')">👏</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('🙏')">🙏</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('🔥')">🔥</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('🎉')">🎉</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('💡')">💡</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('✅')">✅</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('❓')">❓</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('🚀')">🚀</button>
+                <button type="button" class="emoji-btn" onclick="addEmoji('📚')">📚</button>
+            </div>
+
+            <div class="flex items-center justify-end">
+                <button type="button" onclick="closeEmojiModal()" class="px-4 py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 transition text-sm">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setFilterButtonState(activeFilter) {
+            const buttonMap = {
+                all: document.getElementById('filter-all'),
+                unread: document.getElementById('filter-unread'),
+                group: document.getElementById('filter-group')
+            };
+
+            Object.entries(buttonMap).forEach(([key, button]) => {
+                if (!button) return;
+
+                if (key === activeFilter) {
+                    button.classList.add('bg-red-600/20', 'text-red-500', 'border', 'border-red-600/30');
+                    button.classList.remove('hover:bg-white/5', 'text-gray-400');
+                } else {
+                    button.classList.remove('bg-red-600/20', 'text-red-500', 'border', 'border-red-600/30');
+                    button.classList.add('hover:bg-white/5', 'text-gray-400');
+                }
+            });
+        }
+
+        function filterMessages(filter) {
+            const items = document.querySelectorAll('.contact-item');
+
+            items.forEach((item) => {
+                const unreadCount = Number(item.dataset.unread || '0');
+                const isGroup = item.dataset.group === 'true';
+
+                let shouldShow = true;
+                if (filter === 'unread') {
+                    shouldShow = unreadCount > 0;
+                } else if (filter === 'group') {
+                    shouldShow = isGroup;
+                }
+
+                item.style.display = shouldShow ? 'flex' : 'none';
+            });
+
+            setFilterButtonState(filter);
+        }
+
+        function openComposePanel() {
+            const chatMain = document.querySelector('.chat-main');
+            const chatPanel = document.getElementById('chat-panel');
+            const composePanel = document.getElementById('compose-panel');
+            const recipientInput = document.getElementById('compose-recipient');
+
+            if (chatMain) {
+                chatMain.classList.add('compose-open');
+            }
+            composePanel.classList.remove('hidden');
+            setMobileView('chat');
+
+            if (recipientInput) {
+                setTimeout(() => recipientInput.focus(), 0);
+            }
+        }
+
+        function closeComposePanel() {
+            const chatMain = document.querySelector('.chat-main');
+            const chatPanel = document.getElementById('chat-panel');
+            const composePanel = document.getElementById('compose-panel');
+
+            if (chatMain) {
+                chatMain.classList.remove('compose-open');
+            }
+            composePanel.classList.add('hidden');
+            if (chatPanel) {
+                chatPanel.focus?.();
+            }
+        }
+
+        function isMobileViewport() {
+            return window.innerWidth <= 767;
+        }
+
+        function setMobileView(view) {
+            if (!isMobileViewport()) {
+                document.body.removeAttribute('data-mobile-view');
+                return;
+            }
+
+            document.body.setAttribute('data-mobile-view', view);
+        }
+
+        function showMobileList() {
+            setMobileView('list');
+        }
+
+        function showMobileChat() {
+            setMobileView('chat');
+        }
+
+        function updateChatHeader(contactItem) {
+            const name = contactItem.dataset.name || 'Conversation';
+            const status = contactItem.dataset.status || 'Discussion active';
+            const avatar = contactItem.dataset.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=LearnHome';
+            const isOnline = status.toLowerCase().includes('ligne');
+
+            const nameEl = document.getElementById('chat-contact-name');
+            const statusEl = document.getElementById('chat-contact-status');
+            const avatarEl = document.getElementById('chat-contact-avatar');
+            const dotEl = document.getElementById('chat-contact-dot');
+
+            if (nameEl) {
+                nameEl.textContent = name;
+            }
+
+            if (statusEl) {
+                statusEl.textContent = status;
+                statusEl.classList.toggle('text-green-400', isOnline);
+                statusEl.classList.toggle('text-gray-400', !isOnline);
+            }
+
+            if (avatarEl) {
+                avatarEl.src = avatar;
+            }
+
+            if (dotEl) {
+                dotEl.style.display = isOnline ? 'block' : 'none';
+            }
+        }
+
+        function updateChatMessages(contactId) {
+            const messagesContainer = document.getElementById('chat-messages-container');
+            const conversations = {
+                sarah: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
+                    messages: [
+                        { type: 'header', text: "Aujourd'hui" },
+                        { type: 'received', text: "Bonjour ! J'ai examiné votre dernière proposition de projet. Dans l'ensemble, c'est très solide mais nécessite quelques ajustements mineurs dans la section des données.", time: '10:28 AM', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah' },
+                        { type: 'received-file', text: "Les détails du devoir sont joints ci-dessous. Veuillez y jeter un œil et faites-moi savoir si vous avez des questions avant lundi.", file: { name: 'Devoir_Final_v2.pdf', size: '1.2 MB' }, time: '10:30 AM', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah' },
+                        { type: 'sent', text: "Merci, Dr. Smith ! Je vais l'examiner immédiatement. Est-ce possible si je vous envoie la section des données révisée d'ici demain soir ?", time: '10:35 AM' },
+                        { type: 'received', text: "Oui, cela fonctionne parfaitement. Je vérifierai cela dès mardi matin.", time: '10:42 AM', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah' },
+                        { type: 'typing', text: 'Dr. Sarah Smith est en train d\'écrire...' }
+                    ]
+                },
+                marcus: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marcus',
+                    messages: [
+                        { type: 'header', text: "Hier" },
+                        { type: 'received', text: "Salut ! T'es libre demain à la bibliothèque ?", time: '14:15', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marcus' },
+                        { type: 'sent', text: "Oui bien sûr ! On se voit à quelle heure ?", time: '14:22' },
+                        { type: 'received', text: "On se voit à la bibliothèque à 4h! Apporte tes notes de math.", time: '14:45', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marcus' },
+                        { type: 'sent', text: "Parfait ! À demain alors.", time: '14:50' }
+                    ]
+                },
+                emily: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emily',
+                    messages: [
+                        { type: 'header', text: "Mercredi" },
+                        { type: 'received', text: "J'ai lu ton analyse sur la révolution française. C'est vraiment bien argumenté !", time: '10:00', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emily' },
+                        { type: 'sent', text: "Merci beaucoup ! Tes suggestions m'ont vraiment aidée.", time: '10:12' },
+                        { type: 'received', text: "De rien ! On peut en discuter demain si tu veux améliorer certains points.", time: '10:35', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emily' },
+                        { type: 'sent', text: "Merci pour le feedback sur mon papier !", time: '15:30' }
+                    ]
+                },
+                nina: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Nina',
+                    messages: [
+                        { type: 'header', text: "Aujourd'hui" },
+                        { type: 'received', text: "Tu es dispo pour réviser ce soir ?", time: '14:02', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Nina' },
+                        { type: 'sent', text: "Oui ! À quelle heure ?", time: '14:08' },
+                        { type: 'received', text: "Vers 19h à la face ? On peut faire les exercices du chapitre 5.", time: '14:15', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Nina' },
+                        { type: 'sent', text: "Bonne idée ! Je t'y retrouve.", time: '14:20' },
+                        { type: 'typing', text: 'Nina Garcia est en train d\'écrire...' }
+                    ]
+                },
+                lucas: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas',
+                    messages: [
+                        { type: 'header', text: "Lundi" },
+                        { type: 'received', text: "T'as finalisé ton planning pour le projet ?", time: '16:30', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas' },
+                        { type: 'sent', text: "Oui ! Je te l'envoie par email demain matin.", time: '16:45' },
+                        { type: 'received', text: "Parfait, on valide le planning de demain.", time: '17:00', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lucas' }
+                    ]
+                },
+                sofia: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia',
+                    messages: [
+                        { type: 'header', text: "Dimanche" },
+                        { type: 'received', text: "J'ai trouvé des sources de bonne qualité pour l'essai.", time: '11:20', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia' },
+                        { type: 'sent', text: "Merci beaucoup ! Je les vérifierai ce soir.", time: '11:45' },
+                        { type: 'received', text: "Je t'envoie les notes du chapitre 3.", time: '20:15', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia' }
+                    ]
+                },
+                physique: {
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Physique',
+                    messages: [
+                        { type: 'header', text: "Aujourd'hui" },
+                        { type: 'received', text: "John: Quelqu'un a les notes du cours d'hier ?", time: '9:30', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=John' },
+                        { type: 'sent', text: "Je les ai ! Je vais les partager maintenant.", time: '9:45' },
+                        { type: 'received', text: "Marie: Super ! Merci beaucoup !", time: '9:50', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marie' }
+                    ]
+                }
+            };
+
+            const conversation = conversations[contactId] || conversations.sarah;
+            let html = '';
+
+            conversation.messages.forEach(msg => {
+                if (msg.type === 'header') {
+                    html += `<div class="flex justify-center"><span class="text-[10px] uppercase tracking-widest text-gray-500 font-bold">${msg.text}</span></div>`;
+                } else if (msg.type === 'typing') {
+                    html += `<div class="italic text-[10px] text-gray-500 text-right pr-12">${msg.text}</div>`;
+                } else if (msg.type === 'received') {
+                    html += `<div class="flex gap-3 max-w-[80%]">
+                        <img src="${msg.avatar}" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div>
+                            <div class="bg-[#2d1b1b] p-4 rounded-2xl rounded-bl-none text-sm leading-relaxed">
+                                ${msg.text}
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1 block">${msg.time}</span>
+                        </div>
+                    </div>`;
+                } else if (msg.type === 'received-file') {
+                    html += `<div class="flex gap-3 max-w-[80%]">
+                        <img src="${msg.avatar}" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div class="w-full">
+                            <div class="bg-[#2d1b1b] p-4 rounded-2xl rounded-bl-none text-sm space-y-3">
+                                <p>${msg.text}</p>
+                                <div class="bg-[#3d2626] border border-[#4d3232] rounded-xl p-3 flex items-center gap-3 hover:bg-[#4d3232] cursor-pointer transition">
+                                    <div class="bg-red-600 p-2 rounded-lg text-white">
+                                        <i class="fas fa-file-pdf text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-semibold">${msg.file.name}</p>
+                                        <p class="text-[10px] text-gray-400">${msg.file.size}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1 block">${msg.time}</span>
+                        </div>
+                    </div>`;
+                } else if (msg.type === 'sent') {
+                    html += `<div class="flex gap-3 max-w-[80%] self-end flex-row-reverse">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-8 h-8 rounded-full bg-gray-700 self-end">
+                        <div class="text-right">
+                            <div class="bg-[#b93a45] p-4 rounded-2xl rounded-br-none text-sm text-left">
+                                ${msg.text}
+                            </div>
+                            <div class="flex justify-end items-center gap-1 mt-1">
+                                <span class="text-[10px] text-gray-500">${msg.time}</span>
+                                <i class="fas fa-check-double text-[8px] text-red-500"></i>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            });
+
+            messagesContainer.innerHTML = html;
+        }
+
+        function selectConversation(contactItem) {
+            document.querySelectorAll('.contact-item').forEach((item) => {
+                item.classList.remove('active-chat');
+            });
+
+            contactItem.classList.add('active-chat');
+            updateChatHeader(contactItem);
+            const contactId = contactItem.dataset.contactId || 'sarah';
+            updateChatMessages(contactId);
+            showMobileChat();
+        }
+
+        function setupConversationInteractions() {
+            const contactItems = document.querySelectorAll('.contact-item');
+
+            contactItems.forEach((item) => {
+                item.addEventListener('click', () => {
+                    selectConversation(item);
+                });
+            });
+        }
+
+        function syncMessagingLayout() {
+            if (isMobileViewport()) {
+                if (!document.body.dataset.mobileView) {
+                    document.body.setAttribute('data-mobile-view', 'chat');
+                }
+                return;
+            }
+
+            document.body.removeAttribute('data-mobile-view');
+        }
+
+        function openFileModal() {
+            const modal = document.getElementById('file-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeFileModal() {
+            const modal = document.getElementById('file-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function openEmojiModal() {
+            const modal = document.getElementById('emoji-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeEmojiModal() {
+            const modal = document.getElementById('emoji-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function addEmoji(emoji) {
+            const input = document.getElementById('chat-message-input');
+            if (!input) {
+                closeEmojiModal();
+                return;
+            }
+
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+
+            const cursor = start + emoji.length;
+            input.focus();
+            input.setSelectionRange(cursor, cursor);
+            closeEmojiModal();
+        }
+
+        setupConversationInteractions();
+        setFilterButtonState('all');
+        syncMessagingLayout();
+        updateChatMessages('sarah');
+
+        window.addEventListener('resize', syncMessagingLayout);
+    </script>
+
+</body>
+</html>
