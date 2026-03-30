@@ -295,7 +295,6 @@
                 <div class="flex gap-2 mb-6">
                     <button id="filter-all" onclick="filterMessages('all')" class="filter-btn px-4 py-1.5 rounded-full bg-red-600/20 text-red-500 text-sm font-medium border border-red-600/30 transition">Tous</button>
                     <button id="filter-unread" onclick="filterMessages('unread')" class="filter-btn px-4 py-1.5 rounded-full hover:bg-white/5 text-gray-400 text-sm font-medium transition">Non lus</button>
-                    <button id="filter-group" onclick="filterMessages('group')" class="filter-btn px-4 py-1.5 rounded-full hover:bg-white/5 text-gray-400 text-sm font-medium transition">Groupes</button>
                 </div>
             </div>
 
@@ -312,25 +311,6 @@
                             <span class="text-[10px] text-red-500">10:30 AM</span>
                         </div>
                         <p class="text-xs text-gray-400 truncate">Les détails du devoir sont joints...</p>
-                    </div>
-                </div>
-
-                <div class="contact-item flex items-center gap-4 px-5 py-4 hover:bg-white/5 cursor-pointer transition" data-contact-id="physique" data-unread="2" data-group="true" data-name="Groupe d'étude Physique" data-status="2 nouveaux messages" data-avatar="https://api.dicebear.com/7.x/avataaars/svg?seed=Physique">
-                    <div class="relative">
-                        <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center">
-                            <i class="fas fa-atom text-blue-400"></i>
-                        </div>
-                        <span class="status-dot status-online"></span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex justify-between items-baseline">
-                            <h3 class="font-semibold truncate">Groupe d'étude Physique</h3>
-                            <span class="text-[10px] text-gray-500">9:45 AM</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <p class="text-xs text-gray-400 truncate"><span class="text-red-400">John:</span> Quelqu'un a les notes...</p>
-                            <span class="bg-red-600 text-[10px] px-1.5 rounded-full">2</span>
-                        </div>
                     </div>
                 </div>
 
@@ -634,8 +614,7 @@
         function setFilterButtonState(activeFilter) {
             const buttonMap = {
                 all: document.getElementById('filter-all'),
-                unread: document.getElementById('filter-unread'),
-                group: document.getElementById('filter-group')
+                unread: document.getElementById('filter-unread')
             };
 
             Object.entries(buttonMap).forEach(([key, button]) => {
@@ -656,13 +635,10 @@
 
             items.forEach((item) => {
                 const unreadCount = Number(item.dataset.unread || '0');
-                const isGroup = item.dataset.group === 'true';
 
                 let shouldShow = true;
                 if (filter === 'unread') {
                     shouldShow = unreadCount > 0;
-                } else if (filter === 'group') {
-                    shouldShow = isGroup;
                 }
 
                 item.style.display = shouldShow ? 'flex' : 'none';
@@ -814,15 +790,6 @@
                         { type: 'received', text: "J'ai trouvé des sources de bonne qualité pour l'essai.", time: '11:20', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia' },
                         { type: 'sent', text: "Merci beaucoup ! Je les vérifierai ce soir.", time: '11:45' },
                         { type: 'received', text: "Je t'envoie les notes du chapitre 3.", time: '20:15', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia' }
-                    ]
-                },
-                physique: {
-                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Physique',
-                    messages: [
-                        { type: 'header', text: "Aujourd'hui" },
-                        { type: 'received', text: "John: Quelqu'un a les notes du cours d'hier ?", time: '9:30', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=John' },
-                        { type: 'sent', text: "Je les ai ! Je vais les partager maintenant.", time: '9:45' },
-                        { type: 'received', text: "Marie: Super ! Merci beaucoup !", time: '9:50', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marie' }
                     ]
                 }
             };

@@ -157,9 +157,12 @@
                 
                 <div class="px-6 pb-6 space-y-4 custom-scroll">
                     <!-- Task Item -->
-                    <div class="task-card p-5 rounded-2xl">
+                    <div class="task-card p-5 rounded-2xl cursor-pointer hover:bg-white/5 transition" onclick="openEditModal('Révision Algèbre Avancée', 'Revoir les fonctions affines et les dérivées pour le test de lundi prochain.', 'Mathématique', 'Urgent', 'Moi-même (Felix L.)', '24 Oct.', 'A faire')">
                         <div class="flex justify-between items-start mb-4">
-                            <span class="status-pill bg-red-500/10 text-red-500">Urgent</span>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="status-pill bg-red-500/10 text-red-500">Mathématique</span>
+                                <span class="status-pill bg-red-500/20 text-red-400">Urgent</span>
+                            </div>
                         </div>
                         <h3 class="font-bold text-base mb-2 text-white">Révision Algèbre Avancée</h3>
                         <p class="text-xs text-gray-500 leading-relaxed mb-4">Revoir les fonctions affines et les dérivées pour le test de lundi prochain.</p>
@@ -172,9 +175,9 @@
                     </div>
 
                     <!-- Task Item 2 -->
-                    <div class="task-card p-5 rounded-2xl">
+                    <div class="task-card p-5 rounded-2xl cursor-pointer hover:bg-white/5 transition" onclick="openEditModal('Lecture Philosophie', 'Assigné à Marc Dupont : Lire les pages 20 à 50 du manuel de Terminale.', 'Français', 'Normal', 'Marc Dupont (Élève)', '26 Oct.', 'A faire')">
                         <div class="flex justify-between items-start mb-4">
-                            <span class="status-pill bg-blue-500/10 text-blue-500">Élève</span>
+                            <span class="status-pill bg-blue-500/10 text-blue-500">Français</span>
                         </div>
                         <h3 class="font-bold text-base mb-2 text-white">Lecture Philosophie</h3>
                         <p class="text-xs text-gray-500 leading-relaxed mb-4">Assigné à Marc Dupont : Lire les pages 20 à 50 du manuel de Terminale.</p>
@@ -188,7 +191,7 @@
                     </div>
 
                     <!-- Task Item 3 -->
-                    <div class="task-card p-5 rounded-2xl">
+                    <div class="task-card p-5 rounded-2xl cursor-pointer hover:bg-white/5 transition" onclick="openEditModal('Entraînement Cardio', 'Séance de 45 minutes pour rester en forme entre les cours.', 'Sport', 'Normal', 'Moi-même (Felix L.)', 'Ce soir', 'A faire')">
                         <div class="flex justify-between items-start mb-4">
                             <span class="status-pill bg-green-500/10 text-green-500">Sport</span>
                         </div>
@@ -210,21 +213,13 @@
                 </div>
 
                 <div class="px-6 pb-6 space-y-4 custom-scroll">
-                    <div class="task-card p-5 rounded-2xl border-l-4 border-l-[#b93a45]">
+                    <div class="task-card p-5 rounded-2xl border-l-4 border-l-[#b93a45] cursor-pointer hover:bg-white/5 transition" onclick="openEditModal('Rapport de Chimie Organique', 'Finaliser le rapport avec tous les résultats et conclusions.', 'Chimie', 'Normal', 'Moi-même (Felix L.)', 'Demain', 'En cours')">
                         <div class="flex justify-between items-start mb-4">
-                            <span class="status-pill bg-purple-500/10 text-purple-500">Projet</span>
+                            <span class="status-pill bg-purple-500/10 text-purple-500">Chimie</span>
                             <i class="fas fa-sync-alt fa-spin text-[10px] text-gray-600"></i>
                         </div>
                         <h3 class="font-bold text-base mb-3 text-white">Rapport de Chimie Organique</h3>
-                        <div class="space-y-2">
-                            <div class="flex justify-between text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-                                <span>Progression</span>
-                                <span class="text-[#b93a45]">65%</span>
-                            </div>
-                            <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                                <div class="h-full bg-[#b93a45]" style="width: 65%"></div>
-                            </div>
-                        </div>
+                        <p class="text-xs text-gray-500 leading-relaxed mb-4">Finaliser le rapport avec tous les resultats et conclusions.</p>
                         <div class="flex items-center justify-between pt-5 mt-2 border-t border-white/5">
                             <div class="flex -space-x-2">
                                 <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-7 h-7 rounded-lg border-2 border-[#251616]">
@@ -268,7 +263,20 @@
 
                 <div class="col-span-2">
                     <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Description</label>
-                    <textarea class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-sm outline-none focus:border-[#b93a45] h-24 resize-none text-white" placeholder="Détails du travail..."></textarea>
+                    <input type="text" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-sm outline-none focus:border-[#b93a45] transition-all text-white" placeholder="Détails du travail...">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Matière</label>
+                    <div class="relative">
+                        <select class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-sm outline-none appearance-none focus:border-[#b93a45] text-white">
+                            <option class="bg-[#1e1111]">Mathématique</option>
+                            <option class="bg-[#1e1111]">Français</option>
+                            <option class="bg-[#1e1111]">Anglais</option>
+                            <option class="bg-[#1e1111]">Sport</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-6 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none"></i>
+                    </div>
                 </div>
 
                 <div class="col-span-2">
@@ -290,8 +298,17 @@
                 <div class="col-span-2">
                     <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Priorité</label>
                     <select class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-sm outline-none appearance-none focus:border-[#b93a45] text-white">
-                        <option class="bg-[#1e1111]">Normale</option>
+                        <option class="bg-[#1e1111]">Normal</option>
                         <option class="bg-[#1e1111]">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Status</label>
+                    <select class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-sm outline-none appearance-none focus:border-[#b93a45] text-white">
+                        <option class="bg-[#1e1111]">A faire</option>
+                        <option class="bg-[#1e1111]">En cours</option>
+                        <option class="bg-[#1e1111]">Terminé</option>
                     </select>
                 </div>
 
@@ -304,12 +321,110 @@
         </div>
     </div>
 
+    <!-- Modal d'Édition -->
+    <div id="editModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6 modal-backdrop">
+        <div class="absolute inset-0" onclick="closeEditModal()"></div>
+        <div class="relative w-full max-w-2xl bg-[#1e1111] rounded-[2rem] md:rounded-[2.5rem] p-5 md:p-10 border border-white/10 shadow-2xl">
+            <div class="flex justify-between items-center mb-7 md:mb-10">
+                <h2 class="text-2xl md:text-3xl font-black tracking-tighter">Modifier la Tâche</h2>
+                <button onclick="closeEditModal()" class="text-gray-500 hover:text-white transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            
+            <form class="grid grid-cols-1 gap-5 md:gap-8">
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Titre de la tâche</label>
+                    <input id="editTitle" type="text" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-sm outline-none focus:border-[#b93a45] transition-all text-white" placeholder="Ex: Préparation DM de Physique">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Description</label>
+                    <input id="editDesc" type="text" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-sm outline-none focus:border-[#b93a45] transition-all text-white" placeholder="Détails du travail...">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Matière</label>
+                    <div class="relative">
+                        <select id="editMatiere" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-sm outline-none appearance-none focus:border-[#b93a45] text-white">
+                            <option class="bg-[#1e1111]">Mathématique</option>
+                            <option class="bg-[#1e1111]">Français</option>
+                            <option class="bg-[#1e1111]">Anglais</option>
+                            <option class="bg-[#1e1111]">Sport</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-6 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Échéance</label>
+                    <input id="editDeadline" type="date" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-sm outline-none focus:border-[#b93a45] text-white">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Priorité</label>
+                    <select id="editPriority" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-sm outline-none appearance-none focus:border-[#b93a45] text-white">
+                        <option class="bg-[#1e1111]">Normal</option>
+                        <option class="bg-[#1e1111]">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">Status</label>
+                    <select id="editStatus" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-sm outline-none appearance-none focus:border-[#b93a45] text-white">
+                        <option class="bg-[#1e1111]">A faire</option>
+                        <option class="bg-[#1e1111]">En cours</option>
+                        <option class="bg-[#1e1111]">Terminé</option>
+                    </select>
+                </div>
+
+                <div class="col-span-2 flex gap-4 pt-6">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-5 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all border border-white/10">
+                        Annuler
+                    </button>
+                    <button type="button" class="flex-1 py-5 bg-[#b93a45] hover:bg-[#9b2e38] text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl shadow-red-900/10">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         function openModal() {
             document.getElementById('taskModal').classList.remove('hidden');
         }
         function closeModal() {
             document.getElementById('taskModal').classList.add('hidden');
+        }
+
+        function setSelectValue(selectId, value) {
+            const select = document.getElementById(selectId);
+            if (!select) {
+                return;
+            }
+
+            const existingOption = Array.from(select.options).find((option) => option.value === value || option.text === value);
+            if (!existingOption && value) {
+                const option = document.createElement('option');
+                option.text = value;
+                option.value = value;
+                option.className = 'bg-[#1e1111]';
+                select.appendChild(option);
+            }
+
+            select.value = value;
+        }
+
+        function openEditModal(title, description, matiere, priority, assignedTo, deadline, status) {
+            document.getElementById('editTitle').value = title;
+            document.getElementById('editDesc').value = description;
+            setSelectValue('editMatiere', matiere);
+            setSelectValue('editPriority', priority);
+            document.getElementById('editDeadline').value = deadline;
+            setSelectValue('editStatus', status || 'A faire');
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
         }
     </script>
 </body>
